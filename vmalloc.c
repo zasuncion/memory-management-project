@@ -49,7 +49,22 @@ void *vmalloc(size_t size)
             return NULL;
     }
     // Do splitting here
+    if (opt_space->size_status > (size_t)blockSize) {
+            // Calculate the space to split
+            size_t remainingSize = BLKSZ(opt_space) - (size_t)blockSize;
+            // Set the current header to the size of the allocated "blockSize"
+            opt_space->size_status = (size_t)blockSize | VM_BUSY;
+            // Move over to create new header
+            struct block_header *newBlock = (struct block_header *)((char *)opt_space + blockSize);
+            // Make the new header's slb status to busy
+            newBlock->size_status = (size_t)remainingSize | VM_PREVBUSY;
+            // Make new footer for the new block (cus it's free)
+            struct block_footer *newFooter = (struct block_footer *)((char *) opt_space + remainingSize - sizeof(struct block_footer));
 
+            // Set the footer's size to remaining size
+            newFooter->size = remainingSize;
+
+    }
 
     return (void *)((char *)opt_space + 8);
 
