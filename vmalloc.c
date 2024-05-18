@@ -23,24 +23,35 @@ void *vmalloc(size_t size)
               if (busy) {
                       // Increment pointer to point to next header
                        bp = (struct block_header *)((char *)bp + sz);
-                       break;
+                       continue;
               }
               // Finding the perfect fit >:)
               if ((size_t)blockSize == sz) {
                       bp->size_status = bp->size_status | VM_BUSY;
                       // Create a pointer to next block header (if any)
-                      struct block_header *nextBlock = (struct block_header *)((char *)bp                          + sz);
-                      if (nextBlock != VM_ENDMARK) {
+                      struct block_header *nextBlock = (struct block_header *)((char *)bp + sz);
+                      if (nextBlock->size_status != VM_ENDMARK) {
                               // Make the next block's previous size status to busy
-                              nextBlock = nextBlock->size_status | VM_PREVBUSY;
+                              nextBlock->size_status = nextBlock->size_status | VM_PREVBUSY;
                       }
                       // Return pointer to start of payload (+8)
-                      return (struct block_header *)((char *)bp + 8);
+                      return (void *)((char *)bp + 8); 
               }
+              // Finding the next best-fit
               else if (sz < min_diff && sz > blockSize) {
                       min_diff = sz;
+                      // Keep track of the address of the best-fit
                       opt_space = bp;
               }
+              bp = (struct block_header *)((char *)bp + sz);
     } 
-    return NULL; 
+    if (opt_space == NULL) {
+            return NULL;
+    }
+    // Do splitting here
+
+
+    return (void *)((char *)opt_space + 8);
+
+
 }
