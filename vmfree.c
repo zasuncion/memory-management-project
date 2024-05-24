@@ -87,7 +87,6 @@ void vmfree(void *ptr)
                     size_t right_size = right_header->size_status;
 
                     // Set the new size of the super enlarged block
-                    // fix this line
                     prev_header->size_status = new_prev_size + right_size;
 
                     // Create a footer for the new super enlarged block
@@ -100,7 +99,17 @@ void vmfree(void *ptr)
     // CASE 2: Only the next block was free (Coalesce right)
     if (free_flag == 2) {
             // Get size of the next block
-            struct block_header *next_header = (struct block_header *)((char *)block + curr_size + sizeof(struct block_header)); 
+            struct block_header *next_header = (struct block_header *)((char *)block + curr_size); 
+            size_t next_size = next_header->size_status;
+
+            // Set the new size of the enlarged block
+            block->size_status = curr_size + next_size;
+
+            // Create a footer for the new enlarged block
+            struct block_footer *next_footer = (struct block_footer *)((char *)block + block->size_status - sizeof(struct block_footer));
+
+            // Set the size in the footer of the new enlarged block
+            next_footer->size = block->size_status;
     }
     return;
 }
