@@ -68,16 +68,18 @@ void vmfree(void *ptr)
             size_t prev_size = prev_footer->size;
 
             // Create the previous block header
-            struct block_header *prev_header = (struct block_header *)((char *)block - sizeof(struct block_footer) - prev_size);
+            struct block_header *prev_header = (struct block_header *)((char *)block - prev_size);
 
             // Set the size in the header of the new enlarged block
-            prev_header->size_status = curr_size + prev_size + sizeof(struct block_footer);
+            prev_header->size_status = curr_size + prev_size;
 
             // Create a footer for the new enlarged block
-            struct block_footer *new_footer = (struct block_footer *)((char *)prev_header + curr_size + prev_size);
+            struct block_footer *new_footer = (struct block_footer *)((char *)prev_header + prev_header->size_status - sizeof(struct block_footer)); 
 
             // Set the size in the footer of the new enlarged block
-            new_footer->size = curr_size + prev_size + sizeof(struct block_footer);
+            new_footer->size = prev_header->size_status; 
+
+            //CASE 2: 
             return;
     }
 }
