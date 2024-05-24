@@ -9,7 +9,7 @@ int main()
 {
     vmload("img/last_free.img");
 
-    // vminfo(); /* uncomment this to see the contents of the image. */
+    vminfo(); /* uncomment this to see the contents of the image. */
 
     void *ptr = vmalloc(100);
     assert(ptr != NULL);
