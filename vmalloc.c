@@ -23,10 +23,12 @@ void *vmalloc(size_t size)
               if (busy) {
                       // Increment pointer to point to next header
                        bp = (struct block_header *)((char *)bp + sz);
+                       // Skip this iteration of the while loop
                        continue;
               }
               // Finding the perfect fit >:)
               if ((size_t)blockSize == sz) {
+                      // Make the header's size status busy
                       bp->size_status = bp->size_status | VM_BUSY;
                       // Create a pointer to next block header (if any)
                       struct block_header *nextBlock = (struct block_header *)((char *)bp + sz);
@@ -50,7 +52,7 @@ void *vmalloc(size_t size)
     if (opt_space == NULL) {
             return NULL;
     }
-    // Splitting
+    // Splitting if necessary
     if (opt_space->size_status > (size_t)blockSize) {
             // Calculate the space to split
             size_t remainingSize = BLKSZ(opt_space) - (size_t)blockSize;
