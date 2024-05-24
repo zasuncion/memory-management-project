@@ -38,7 +38,7 @@ void vmfree(void *ptr)
     }
 
     // Size of the current block
-    size_t curr_size = block->size_status;
+    size_t curr_size = block->size_status & VM_BLKSZMASK;
 
     // Check to see if the next block is free
     struct block_header *next_block = (struct block_header *)((char *)ptr - sizeof(struct block_header) + curr_size);
@@ -54,7 +54,7 @@ void vmfree(void *ptr)
     // CASE 0: Both the previous block and the next block (of the block to free) are busy (No coalesce)
     if (free_flag == 0) {
             // Create a block footer
-            struct block_footer *footer = (struct block_footer *)((char *)ptr + curr_size - sizeof(struct block_header) - sizeof(struct block_header));
+            struct block_footer *footer = (struct block_footer *)((char *)ptr - sizeof(struct block_header) + curr_size - sizeof(struct block_footer));
             //  Unset the next block's previous bit
             next_block->size_status = next_block->size_status ^ VM_PREVBUSY;
             // Set the size in footer
@@ -63,7 +63,21 @@ void vmfree(void *ptr)
     }
     // CASE 1: Only the previous block is free (Coalesce left)
     if (free_flag == 1) {
-            struct block_header *prev_header = (struct block_header *)((char *)block - sizeof(struct block_header) - curr_size
+            // Get size of previous block
+            struct block_footer *prev_footer = (struct block_footer *)((char *)block - sizeof(struct block_footer));
+            size_t prev_size = prev_footer->size;
 
+            // Create the previous block header
+            struct block_header *prev_header = (struct block_header *)((char *)block - sizeof(struct block_footer) - prev_size);
+
+            // Set the size in the header of the new enlarged block
+            prev_header->size_status = curr_size + prev_size + sizeof(struct block_footer);
+
+            // Create a footer for the new enlarged block
+            struct block_footer *new_footer = (struct block_footer *)((char *)prev_header + curr_size + prev_size);
+
+            // Set the size in the footer of the new enlarged block
+            new_footer->size = curr_size + prev_size + sizeof(struct block_footer);
+            return;
     }
 }
