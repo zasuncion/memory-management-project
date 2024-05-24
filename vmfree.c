@@ -34,7 +34,7 @@ void vmfree(void *ptr)
     
     // Check to see if the previous block is free
     if ((block->size_status & VM_PREVBUSY) != VM_PREVBUSY) {
-            free_flag++;
+            free_flag = 1;
     }
 
     // Size of the current block
@@ -43,10 +43,15 @@ void vmfree(void *ptr)
     // Check to see if the next block is free
     struct block_header *next_block = (struct block_header *)((char *)ptr - sizeof(struct block_header) + curr_size);
     if ((next_block->size_status & VM_BUSY) != VM_BUSY) {
-            free_flag++;
+            if (free_flag == 0) {
+                    free_flag = 2;
+            }
+            else if(free_flag == 1) {
+                    free_flag = 3;
+            }
     }
     
-    // CASE 1: Both the previous block and the next block (of the block to free) are busy
+    // CASE 0: Both the previous block and the next block (of the block to free) are busy (No coalesce)
     if (free_flag == 0) {
             // Create a block footer
             struct block_footer *footer = (struct block_footer *)((char *)ptr + curr_size - sizeof(struct block_header) - sizeof(struct block_header));
@@ -55,5 +60,10 @@ void vmfree(void *ptr)
             // Set the size in footer
             footer->size = curr_size;
             return;
+    }
+    // CASE 1: Only the previous block is free (Coalesce left)
+    if (free_flag == 1) {
+            struct block_header *prev_header = (struct block_header *)((char *)block - sizeof(struct block_header) - curr_size
+
     }
 }
