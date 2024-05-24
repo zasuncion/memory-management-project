@@ -27,7 +27,7 @@ void vmfree(void *ptr)
     }
 
     // Unset the status bit to 0
-    block->size_status = block->size_status & VM_BUSY;
+    block->size_status = block->size_status ^ VM_BUSY;
 
     // Flag to keep track of freedom!!
     int free_flag = 0;
@@ -39,14 +39,21 @@ void vmfree(void *ptr)
 
     // Size of the current block
     size_t curr_size = block->size_status;
+
     // Check to see if the next block is free
     struct block_header *next_block = (struct block_header *)((char *)ptr - sizeof(struct block_header) + curr_size);
     if ((next_block->size_status & VM_BUSY) != VM_BUSY) {
             free_flag++;
     }
     
-    // CASE 1: Both the previous block and the next block of the block to free are busy
+    // CASE 1: Both the previous block and the next block (of the block to free) are busy
     if (free_flag == 0) {
-
+            // Create a block footer
+            struct block_footer *footer = (struct block_footer *)((char *)ptr + curr_size - sizeof(struct block_header) - sizeof(struct block_header));
+            //  Unset the next block's previous bit
+            next_block->size_status = next_block->size_status ^ VM_PREVBUSY;
+            // Set the size in footer
+            footer->size = curr_size;
+            return;
     }
 }

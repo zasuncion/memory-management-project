@@ -7,7 +7,7 @@ void *vmalloc(size_t size)
             return NULL;
     }
     // Calculate allocation size
-    int blockSize = ROUND_UP(size, BLKALIGN);
+    int blockSize = ROUND_UP(size + 8, BLKALIGN);
     // Block pointer to traverse the heap to find best-fitting block
     struct block_header *bp = heapstart;
     // Optimal available space
